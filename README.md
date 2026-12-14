@@ -34,7 +34,7 @@
    Documents/Image-Line/FL Studio/Settings/Hardware/
    ```
 
-3. Создайте папку `chatgptmidi`.
+3. Создайте папку `ЛЮБОЕ НАЗВАНИЕ`.
 4. Поместите файл скрипта `device_APC_Key25_MK2_FL21_RESTORE.py` в эту папку.
 5. Перезапустите FL Studio.
 6. Откройте **Options → MIDI Settings** (F10).
@@ -162,7 +162,7 @@ It provides control over the Playlist, Mixer, Channel Rack, patterns, transport 
    Documents/Image-Line/FL Studio/Settings/Hardware/
    ```
 
-3. Create a folder named `chatgptmidi`.
+3. Create a folder named `ANY NAME`.
 4. Place `device_APC_Key25_MK2_FL21_RESTORE.py` inside it.
 5. Restart FL Studio.
 6. Open **Options → MIDI Settings** (F10).
