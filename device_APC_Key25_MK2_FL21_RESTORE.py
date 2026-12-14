@@ -8,6 +8,7 @@ import device
 import playlist
 import mixer
 import patterns
+import channels
 import transport
 import ui
 
@@ -38,7 +39,8 @@ MODE_DEVICE = 3
 knob_mode = MODE_PAN
 playlist_page = 0
 mixer_bank_start = MIXER_BANK_START
-shift_down = False
+
+channel_select_mode = False
 
 _last_led = {}
 
@@ -48,19 +50,11 @@ _last_led = {}
 # ============================================================
 
 PAD_FIRST_COLUMN = (
-    0x20,
-    0x18,
-    0x10,
-    0x08,
-    0x00
+    0x20, 0x18, 0x10, 0x08, 0x00
 )
 
 PAD_LAST_COLUMN = (
-    0x27,
-    0x1F,
-    0x17,
-    0x0F,
-    0x07
+    0x27, 0x1F, 0x17, 0x0F, 0x07
 )
 
 
@@ -119,7 +113,6 @@ def _send_pad_led(note, color, force=False):
     )
 
     device.midiOutMsg(message)
-
     _last_led[note] = color
 
 
@@ -174,9 +167,10 @@ def _shift_mixer_bank(direction):
         direction * MIXER_BANK_SIZE
     )
 
-    new_start = max(0, min(max_start, new_start))
-
-    mixer_bank_start = new_start
+    mixer_bank_start = max(
+        0,
+        min(max_start, new_start)
+    )
 
     first_track = mixer_bank_start
     last_track = min(
@@ -186,15 +180,17 @@ def _shift_mixer_bank(direction):
 
     try:
 
-        if first_track == 0:
-            first_name = 'Master'
-        else:
-            first_name = mixer.getTrackName(first_track)
+        first_name = (
+            'Master'
+            if first_track == 0
+            else mixer.getTrackName(first_track)
+        )
 
-        if last_track == 0:
-            last_name = 'Master'
-        else:
-            last_name = mixer.getTrackName(last_track)
+        last_name = (
+            'Master'
+            if last_track == 0
+            else mixer.getTrackName(last_track)
+        )
 
         ui.setHintMsg(
             'APC Mixer: tracks %d-%d (%s - %s)'
@@ -207,10 +203,119 @@ def _shift_mixer_bank(direction):
         )
 
     except Exception:
+
         ui.setHintMsg(
             'APC Mixer bank starts at track %d'
             % mixer_bank_start
         )
+
+
+# ============================================================
+# WINDOW CONTROL
+# ============================================================
+
+def _open_mixer():
+
+    try:
+
+        if ui.getVisible(midi.widMixer):
+
+            ui.hideWindow(midi.widMixer)
+            ui.setHintMsg('APC: Mixer closed')
+
+        else:
+
+            ui.showWindow(midi.widMixer)
+            ui.setHintMsg('APC: Mixer opened')
+
+    except Exception as exc:
+
+        print('APC Mixer window error:', exc)
+
+
+def _toggle_channel_rack():
+
+    global channel_select_mode
+
+    try:
+
+        if ui.getVisible(midi.widChannelRack):
+
+            ui.hideWindow(midi.widChannelRack)
+
+            channel_select_mode = False
+
+            ui.setHintMsg(
+                'APC: Channel Rack closed - Pattern Mode'
+            )
+
+        else:
+
+            ui.showWindow(midi.widChannelRack)
+
+            channel_select_mode = True
+
+            ui.setHintMsg(
+                'APC: Channel Rack opened - Channel Mode'
+            )
+
+        _refresh_pad_leds(force=True)
+
+    except Exception as exc:
+
+        print('APC Channel Rack window error:', exc)
+
+
+# ============================================================
+# CHANNEL RACK MODE
+# ============================================================
+
+def _pad_to_channel(note):
+
+    row = 4 - (note // 8)
+    col = note % 8
+
+    return row * 8 + col
+
+
+def _select_channel_from_pad(note):
+
+    try:
+
+        channel_index = _pad_to_channel(note)
+
+        # Uses the currently selected Channel Rack group.
+        # Select "All" manually in FL Studio to access all channels.
+
+        channel_count = channels.channelCount()
+
+        if channel_index >= channel_count:
+            return
+
+        channels.selectOneChannel(channel_index)
+
+        try:
+
+            channel_name = channels.getChannelName(
+                channel_index
+            )
+
+            ui.setHintMsg(
+                'Channel %d: %s'
+                % (
+                    channel_index + 1,
+                    channel_name
+                )
+            )
+
+        except Exception:
+            pass
+
+        _refresh_pad_leds()
+
+    except Exception as exc:
+
+        print('APC Channel selection error:', exc)
 
 
 # ============================================================
@@ -222,70 +327,120 @@ def _refresh_pad_leds(force=False):
     if not device.isAssigned():
         return
 
-    # FIRST COLUMN AND LAST COLUMN
+    # CHANNEL RACK MODE
 
-    for row in range(5):
-
-        track_index = playlist_page * 5 + row + 1
-
-        mute_note = PAD_FIRST_COLUMN[row]
-        select_note = PAD_LAST_COLUMN[row]
+    if channel_select_mode:
 
         try:
 
-            if track_index <= playlist.trackCount():
+            channel_count = channels.channelCount()
 
-                muted = bool(
-                    playlist.isTrackMuted(track_index)
+            for note in range(0x00, 0x28):
+
+                channel_index = _pad_to_channel(note)
+
+                if channel_index >= channel_count:
+
+                    color = LED_OFF
+
+                else:
+
+                    selected = bool(
+                        channels.isChannelSelected(
+                            channel_index
+                        )
+                    )
+
+                    color = (
+                        LED_WHITE
+                        if selected
+                        else LED_PURPLE
+                    )
+
+                _send_pad_led(
+                    note,
+                    color,
+                    force
                 )
 
-                selected = bool(
-                    playlist.isTrackSelected(track_index)
-                )
+        except Exception as exc:
 
-                mute_color = LED_RED if muted else LED_PINK
-                select_color = 21 if selected else LED_PINK
+            print('APC Channel LED error:', exc)
 
-            else:
+
+    # PLAYLIST / PATTERN MODE
+
+    else:
+
+        # FIRST AND LAST COLUMNS
+
+        for row in range(5):
+
+            track_index = playlist_page * 5 + row + 1
+
+            mute_note = PAD_FIRST_COLUMN[row]
+            select_note = PAD_LAST_COLUMN[row]
+
+            try:
+
+                if track_index <= playlist.trackCount():
+
+                    muted = bool(
+                        playlist.isTrackMuted(track_index)
+                    )
+
+                    selected = bool(
+                        playlist.isTrackSelected(track_index)
+                    )
+
+                    mute_color = (
+                        LED_RED if muted else LED_PINK
+                    )
+
+                    select_color = (
+                        21 if selected else LED_PINK
+                    )
+
+                else:
+
+                    mute_color = LED_OFF
+                    select_color = LED_OFF
+
+            except Exception as exc:
+
+                print('APC Playlist LED error:', exc)
 
                 mute_color = LED_OFF
                 select_color = LED_OFF
 
+            _send_pad_led(mute_note, mute_color, force)
+            _send_pad_led(select_note, select_color, force)
+
+
+        # MIDDLE SIX COLUMNS: PATTERNS
+
+        try:
+            current_pattern = patterns.patternNumber()
+
         except Exception as exc:
 
-            print('APC Playlist LED error:', exc)
+            print('APC Pattern state error:', exc)
+            current_pattern = -1
 
-            mute_color = LED_OFF
-            select_color = LED_OFF
+        for row in range(5):
 
-        _send_pad_led(mute_note, mute_color, force)
-        _send_pad_led(select_note, select_color, force)
+            for col in range(1, 7):
 
+                note = (0x20 - row * 8) + col
+                pattern_number = row * 6 + col
 
-    # MIDDLE SIX COLUMNS: PATTERNS
+                color = (
+                    LED_WHITE
+                    if pattern_number == current_pattern
+                    else LED_PURPLE
+                )
 
-    try:
-        current_pattern = patterns.patternNumber()
-
-    except Exception as exc:
-
-        print('APC Pattern state error:', exc)
-
-        current_pattern = -1
-
-    for row in range(5):
-
-        for col in range(1, 7):
-
-            note = (0x20 - row * 8) + col
-            pattern_number = row * 6 + col
-
-            if pattern_number == current_pattern:
-                color = LED_WHITE
-            else:
-                color = LED_PURPLE
-
-            _send_pad_led(note, color, force)
+                _send_pad_led(note, color, force)
 
 
     # MODE BUTTONS
@@ -352,17 +507,34 @@ def _selected_playlist_track():
     return playlist_page * 5 + 1
 
 
+# ============================================================
+# MUTE - EXPLICIT STATE CONTROL
+# ============================================================
+
 def _toggle_playlist_mute(index):
 
     try:
 
-        if 1 <= index <= playlist.trackCount():
-            playlist.muteTrack(index)
+        if not (1 <= index <= playlist.trackCount()):
+            return
+
+        # FL Studio: toggle Playlist track mute
+        playlist.muteTrack(index)
+
+        ui.setHintMsg(
+            'APC: Mute toggled on track %d' % index
+        )
+
+        _refresh_pad_leds(force=True)
 
     except Exception as exc:
 
         print('APC Mute error:', exc)
 
+
+# ============================================================
+# SOLO - EXPLICIT STATE CONTROL
+# ============================================================
 
 def _toggle_playlist_solo(index):
 
@@ -392,11 +564,55 @@ def _select_pattern(number):
         print('APC Pattern selection error:', exc)
 
 
+def _create_new_pattern():
+
+    try:
+
+        flags = getattr(
+            midi,
+            'FFNEP_DontPromptName',
+            2
+        )
+
+        new_pattern = patterns.findFirstNextEmptyPat(
+            flags
+        )
+
+        if new_pattern > 0:
+
+            patterns.jumpToPattern(new_pattern)
+
+            ui.setHintMsg(
+                'APC: New Pattern %d'
+                % new_pattern
+            )
+
+            _refresh_pad_leds(force=True)
+
+        else:
+
+            ui.setHintMsg(
+                'APC: Could not find an empty pattern'
+            )
+
+    except Exception as exc:
+
+        print('APC New Pattern error:', exc)
+
+
 # ============================================================
 # PAD INPUT
 # ============================================================
 
 def _handle_pad(note):
+
+    # CHANNEL RACK MODE
+
+    if channel_select_mode:
+
+        _select_channel_from_pad(note)
+        return True
+
 
     # FIRST COLUMN: MUTE
 
@@ -406,7 +622,6 @@ def _handle_pad(note):
         track_index = playlist_page * 5 + row + 1
 
         _toggle_playlist_mute(track_index)
-        _refresh_pad_leds()
 
         return True
 
@@ -419,7 +634,7 @@ def _handle_pad(note):
         track_index = playlist_page * 5 + row + 1
 
         _select_playlist_track(track_index)
-        _refresh_pad_leds()
+        _refresh_pad_leds(force=True)
 
         return True
 
@@ -676,13 +891,13 @@ def OnInit():
     global knob_mode
     global playlist_page
     global mixer_bank_start
-    global shift_down
+    global channel_select_mode
     global _last_led
 
     knob_mode = MODE_PAN
     playlist_page = 0
     mixer_bank_start = MIXER_BANK_START
-    shift_down = False
+    channel_select_mode = False
 
     _last_led = {}
 
@@ -716,7 +931,6 @@ def OnDeInit():
 def OnMidiMsg(event):
 
     global playlist_page
-    global shift_down
 
     status = event.status & 0xF0
     note = event.data1
@@ -732,7 +946,9 @@ def OnMidiMsg(event):
     )
 
 
+    # ========================================================
     # ENCODER CC
+    # ========================================================
 
     if (
         status == 0xB0
@@ -748,12 +964,11 @@ def OnMidiMsg(event):
         return
 
 
+    # ========================================================
     # NOTE OFF
+    # ========================================================
 
     if is_note_off:
-
-        if note == BTN_SHIFT:
-            shift_down = False
 
         if (
             0x00 <= note <= 0x27
@@ -775,7 +990,9 @@ def OnMidiMsg(event):
         return
 
 
+    # ========================================================
     # PAD GRID
+    # ========================================================
 
     if 0x00 <= note <= 0x27:
 
@@ -785,13 +1002,15 @@ def OnMidiMsg(event):
         return
 
 
+    # ========================================================
     # UP / DOWN: PLAYLIST PAGES
+    # ========================================================
 
     if note == BTN_UP:
 
         playlist_page = max(0, playlist_page - 1)
 
-        _refresh_pad_leds()
+        _refresh_pad_leds(force=True)
 
         event.handled = True
         return
@@ -810,15 +1029,20 @@ def OnMidiMsg(event):
 
             max_page = playlist_page + 1
 
-        playlist_page = min(max_page, playlist_page + 1)
+        playlist_page = min(
+            max_page,
+            playlist_page + 1
+        )
 
-        _refresh_pad_leds()
+        _refresh_pad_leds(force=True)
 
         event.handled = True
         return
 
 
+    # ========================================================
     # LEFT / RIGHT: MIXER BANKS
+    # ========================================================
 
     if note == BTN_LEFT:
 
@@ -836,7 +1060,9 @@ def OnMidiMsg(event):
         return
 
 
+    # ========================================================
     # KNOB MODES
+    # ========================================================
 
     if note == BTN_VOLUME:
         _set_mode(MODE_VOLUME)
@@ -859,15 +1085,15 @@ def OnMidiMsg(event):
         return
 
 
+    # ========================================================
     # SOLO / MUTE
+    # ========================================================
 
     if note == BTN_SOLO:
 
         _toggle_playlist_solo(
             _selected_playlist_track()
         )
-
-        _refresh_pad_leds()
 
         event.handled = True
         return
@@ -879,31 +1105,35 @@ def OnMidiMsg(event):
             _selected_playlist_track()
         )
 
-        _refresh_pad_leds()
-
         event.handled = True
         return
 
 
-    # RECORD ARM
+    # ========================================================
+    # REC ARM: TOGGLE CHANNEL RACK
+    # ========================================================
 
     if note == BTN_REC_ARM:
 
-        try:
-            mixer.armTrack(mixer.trackNumber())
-        except Exception:
-            pass
+        _toggle_channel_rack()
 
         event.handled = True
         return
 
 
+    # ========================================================
     # SELECT
+    # ========================================================
 
     if note == BTN_SELECT:
 
         try:
-            playlist.selectTrack(playlist_page * 5 + 1)
+
+            playlist.deselectAll()
+            playlist.selectTrack(
+                playlist_page * 5 + 1
+            )
+
         except Exception:
             pass
 
@@ -911,7 +1141,21 @@ def OnMidiMsg(event):
         return
 
 
+    # ========================================================
+    # CLIP STOP: CREATE NEW PATTERN
+    # ========================================================
+
+    if note == BTN_CLIP_STOP:
+
+        _create_new_pattern()
+
+        event.handled = True
+        return
+
+
+    # ========================================================
     # STOP
+    # ========================================================
 
     if note == BTN_STOP_ALL:
 
@@ -921,7 +1165,9 @@ def OnMidiMsg(event):
         return
 
 
+    # ========================================================
     # PLAY
+    # ========================================================
 
     if note == BTN_PLAY:
 
@@ -949,7 +1195,9 @@ def OnMidiMsg(event):
         return
 
 
+    # ========================================================
     # RECORD
+    # ========================================================
 
     if note == BTN_RECORD:
 
@@ -972,11 +1220,13 @@ def OnMidiMsg(event):
         return
 
 
-    # SHIFT
+    # ========================================================
+    # SHIFT: TOGGLE MIXER
+    # ========================================================
 
     if note == BTN_SHIFT:
 
-        shift_down = True
+        _open_mixer()
 
         event.handled = True
         return
@@ -992,4 +1242,13 @@ def OnRefresh(flags):
 
 
 def OnIdle():
-    _send_pad_led(0x09, LED_PURPLE, force=True)
+
+    # Preserve the correction for the problematic pad.
+
+    if not channel_select_mode:
+
+        _send_pad_led(
+            0x09,
+            LED_PURPLE,
+            force=True
+        )
