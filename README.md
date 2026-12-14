@@ -1,158 +1,94 @@
-# FLscriptforAKAI
-script for FL Studio to make AKAI APC key 25 MKII MK2 work with
-# AKAI APC Key 25 MK2
-## FL Studio 21 — Custom MIDI Script Manual
+# AKAI APC Key 25 MK2 — FL Studio 21 Custom MIDI Script
+
+**Custom MIDI controller script for FL Studio 21**  
+**Пользовательский MIDI-скрипт для FL Studio 21**
 
 ---
 
-# 🇷🇺 РУССКАЯ ВЕРСИЯ
+# 🇷🇺 Русский
 
-## 1. Обзор
+## О проекте
 
-Этот скрипт превращает AKAI APC Key 25 MK2 в дополнительный контроллер для FL Studio 21.
+Этот скрипт позволяет использовать **AKAI APC Key 25 MK2** в качестве полноценного контроллера для FL Studio 21.
 
-Он позволяет управлять Playlist, выбирать паттерны и каналы Channel Rack, работать с Mixer, регулировать параметры эффектов и управлять воспроизведением — практически не используя мышь.
+Он добавляет управление Playlist, Mixer, Channel Rack, паттернами, транспортом и параметрами Mixer через энкодеры.
 
-Контроллер разделён на несколько функциональных зон:
+## Возможности
 
-- **Pad Grid** — выбор дорожек, паттернов и каналов.
-- **Knob Modes** — переключение режимов восьми ручек.
-- **Navigation Buttons** — навигация по Playlist и Mixer.
-- **Transport Controls** — управление воспроизведением и записью.
+- Управление громкостью и панорамой Mixer.
+- Переключение между банками Mixer.
+- Управление Send и Device-режимами энкодеров.
+- Выбор паттернов с помощью пэдов.
+- Переключение и заглушение Playlist-дорожек.
+- Выбор каналов в Channel Rack.
+- Управление воспроизведением и записью.
+- Создание новых паттернов.
+- Световая индикация режимов и состояний.
 
-## 2. Pad Grid — основная сетка пэдов
+## Установка
 
-В обычном режиме сетка из 40 пэдов разделена на три функциональные зоны.
+1. Подключите AKAI APC Key 25 MK2 к компьютеру.
+2. Откройте папку пользовательских MIDI-скриптов FL Studio:
 
-| Зона | Назначение |
+   ```text
+   Documents/Image-Line/FL Studio/Settings/Hardware/
+   ```
+
+3. Создайте папку `chatgptmidi`.
+4. Поместите файл скрипта `device_APC_Key25_MK2_FL21_RESTORE.py` в эту папку.
+5. Перезапустите FL Studio.
+6. Откройте **Options → MIDI Settings** (F10).
+
+### Настройка MIDI
+
+**Input:**
+- Device: `MIDIIN2 (APC Key 25 mk2)`
+- Enable: On
+- Controller Type: `AKAI APC Key 25 MK2 - FL Studio 21 Custom`
+- Port: `1`
+
+**Output:**
+- Device: `MIDIOUT2 (APC Key 25 mk2)`
+- Port: `1`
+
+Входной и выходной порты должны совпадать.
+
+## Управление
+
+### Пэды
+
+| Область | Функция |
 |---|---|
 | Первый столбец | Mute Playlist-дорожек |
-| Средние шесть столбцов | Выбор паттернов |
+| Центральные шесть столбцов | Выбор паттернов 1–30 |
 | Последний столбец | Выбор Playlist-дорожек |
 
-### Mute — первый столбец
+### Режим Channel Rack
 
-Нажатие на пэд отключает или включает соответствующую Playlist-дорожку.
+Нажмите **REC ARM**, чтобы открыть или закрыть Channel Rack и переключить режим выбора каналов.
 
-Пять пэдов соответствуют пяти дорожкам текущей страницы.
+В этом режиме пэды выбирают каналы Channel Rack.
 
-- Красный — дорожка выключена.
-- Розовый — дорожка включена.
+Для отображения всех каналов выберите группу **All** в самом Channel Rack.
 
-**Важно:** Mute управляет состоянием Playlist-дорожки. Уже звучащий звук может не остановиться мгновенно и иногда продолжает воспроизводиться до следующего цикла.
+### Mixer
 
-### Pattern Selection — средние шесть столбцов
+Нажмите **SHIFT**, чтобы открыть или закрыть Mixer.
 
-Позволяет выбирать паттерны прямо с контроллера.
+Кнопки **LEFT / RIGHT** переключают банки Mixer. Каждый банк содержит восемь дорожек.
 
-Сетка предоставляет доступ к 30 паттернам:
+### Режимы энкодеров
 
-- Первый ряд — Pattern 1–6.
-- Второй ряд — Pattern 7–12.
-- Третий ряд — Pattern 13–18.
-- Четвёртый ряд — Pattern 19–24.
-- Пятый ряд — Pattern 25–30.
+| Кнопка | Режим | Назначение |
+|---|---|---|
+| VOLUME | Volume | Громкость Mixer-дорожек |
+| PAN | Pan | Панорама Mixer-дорожек |
+| SEND | Send | Уровень эффекта в соответствующем слоте |
+| DEVICE | Device | Управление отправкой сигнала на BUS-дорожки |
 
-Белый цвет обозначает текущий паттерн, фиолетовый — остальные.
+В Device-режиме используются BUS-дорожки Mixer 10–17.
 
-### Track Selection — последний столбец
-
-Нажатие на пэд выбирает соответствующую Playlist-дорожку.
-
-Зелёный цвет обозначает выбранную дорожку, розовый — остальные.
-
-## 3. Channel Rack Mode
-
-Нажмите **REC ARM**, чтобы открыть Channel Rack и переключить пэды в режим выбора каналов.
-
-В этом режиме все 40 пэдов используются для выбора каналов Channel Rack.
-
-| Ряд пэдов | Каналы |
-|---|---|
-| Первый | 1–8 |
-| Второй | 9–16 |
-| Третий | 17–24 |
-| Четвёртый | 25–32 |
-| Пятый | 33–40 |
-
-- Белый — выбранный канал.
-- Фиолетовый — остальные каналы.
-
-Повторное нажатие **REC ARM** закрывает Channel Rack и возвращает обычный режим Playlist.
-
-**Рекомендация:** перед использованием выберите группу **All** в самом Channel Rack. Скрипт использует текущую группу, но не переключает фильтр групп автоматически.
-
-## 4. Mixer Control
-
-### Открытие Mixer
-
-Нажмите **SHIFT**, чтобы открыть Mixer.
-
-Повторное нажатие SHIFT закрывает окно.
-
-### Mixer Navigation
-
-Кнопки LEFT и RIGHT переключают банки Mixer.
-
-Каждый банк содержит восемь дорожек.
-
-Например:
-
-- Первый банк — Mixer Tracks 1–8.
-- Второй банк — Mixer Tracks 9–16.
-- Третий банк — Mixer Tracks 17–24.
-
-Кнопки UP и DOWN для Mixer не используются — они переключают страницы Playlist.
-
-### Восемь ручек
-
-Ручки работают с дорожками текущего Mixer-банка. Их назначение зависит от выбранного режима.
-
-## 5. Knob Modes — режимы ручек
-
-Четыре кнопки над сеткой переключают режимы восьми ручек.
-
-### VOLUME
-
-Управление громкостью восьми дорожек текущего Mixer-банка.
-
-Поворот ручки вправо увеличивает громкость, влево — уменьшает.
-
-### PAN
-
-Управление панорамой восьми дорожек.
-
-Поворот вправо смещает звук вправо, влево — влево.
-
-### SEND
-
-Управление уровнем Mix эффекта в слотах выбранной Mixer-дорожки.
-
-Каждая ручка соответствует отдельному слоту:
-
-- Knob 1 — Slot 1.
-- Knob 2 — Slot 2.
-- ...
-- Knob 8 — Slot 8.
-
-Для работы режима на выбранной дорожке должны быть соответствующие эффекты. Доступность зависит от поддерживаемых функций Mixer API в установленной версии FL Studio.
-
-### DEVICE
-
-Управление отправкой сигнала с выбранной Mixer-дорожки на восемь заранее заданных Bus-дорожек.
-
-Каждая ручка соответствует отдельному Bus:
-
-- Knob 1 — Bus 10.
-- Knob 2 — Bus 11.
-- ...
-- Knob 8 — Bus 17.
-
-Нумерация здесь указана с учётом того, что в скрипте используются внутренние индексы Mixer от 0 до 16.
-
-Для работы режима необходимы доступные функции Mixer Routing API.
-
-## 6. Navigation Buttons
+### Навигация
 
 | Кнопка | Функция |
 |---|---|
@@ -160,234 +96,127 @@ script for FL Studio to make AKAI APC key 25 MKII MK2 work with
 | DOWN | Следующая страница Playlist |
 | LEFT | Предыдущий банк Mixer |
 | RIGHT | Следующий банк Mixer |
-| SHIFT | Открыть / закрыть Mixer |
-| REC ARM | Открыть / закрыть Channel Rack |
 
-### Playlist Pages
-
-Playlist разделён на страницы по пять дорожек.
-
-Кнопки UP и DOWN позволяют перемещаться между страницами.
-
-Например:
-- Page 1 — Tracks 1–5.
-- Page 2 — Tracks 6–10.
-- Page 3 — Tracks 11–15.
-
-После переключения страницы пэды автоматически обновляют подсветку.
-
-## 7. Solo and Mute Buttons
-
-### SOLO
-
-Переключает Solo для выбранной Playlist-дорожки.
-
-Перед использованием выберите нужную дорожку последним столбцом пэдов.
-
-### MUTE
-
-Переключает Mute для выбранной Playlist-дорожки.
-
-Также можно использовать первый столбец пэдов, чтобы управлять Mute каждой из пяти дорожек текущей страницы.
-
-## 8. Transport Controls
+### Playlist
 
 | Кнопка | Функция |
 |---|---|
-| PLAY | Запуск / управление воспроизведением |
-| RECORD | Включение записи |
-| STOP ALL | Остановка и возврат в начало песни |
-| CLIP STOP | Создание нового паттерна |
-| SELECT | Выбор первой Playlist-дорожки текущей страницы |
+| MUTE | Заглушить выбранную Playlist-дорожку |
+| SOLO | Включить или выключить Solo выбранной Playlist-дорожки |
+| SELECT | Выбрать первую Playlist-дорожку текущей страницы |
 
-### CLIP STOP — New Pattern
+### Транспорт и паттерны
 
-Нажатие CLIP STOP создаёт новый паттерн в первом доступном пустом слоте и переключает FL Studio на него.
-
-Это удобно, когда нужно быстро начать новую музыкальную часть.
-
-### STOP ALL
-
-Останавливает воспроизведение и возвращает позицию песни в начало.
-
----
-
-## 9. Подсветка
-
-Подсветка пэдов помогает ориентироваться в текущем состоянии проекта.
-
-| Цвет | Значение |
+| Кнопка | Функция |
 |---|---|
-| Красный | Playlist-дорожка заглушена |
-| Розовый | Обычная Playlist-дорожка |
-| Зелёный | Выбранная Playlist-дорожка |
-| Фиолетовый | Неактивный паттерн или канал |
-| Белый | Выбранный паттерн или канал |
-| Выключенный | Недоступный элемент |
+| PLAY | Запуск / остановка воспроизведения |
+| RECORD | Включение / выключение записи |
+| STOP ALL | Остановка и возврат воспроизведения в начало |
+| CLIP STOP | Создание нового пустого паттерна |
 
-Некоторые цвета могут отображаться немного иначе в зависимости от настроек подсветки APC.
+## Световая индикация
 
-## 10. Рекомендуемый порядок работы
+Пэды используют разные цвета для отображения состояния:
 
-1. Откройте проект FL Studio.
-2. Убедитесь, что APC Key 25 MK2 подключён и MIDI Script активен.
-3. Используйте средние пэды для выбора паттернов.
-4. Используйте первый столбец для Mute, последний — для выбора дорожек.
-5. Нажмите REC ARM, чтобы перейти к Channel Rack.
-6. Нажмите SHIFT, чтобы открыть Mixer.
-7. Выберите нужный режим ручек и управляйте параметрами.
-8. Используйте транспортные кнопки для воспроизведения, записи и создания новых паттернов.
+- **Purple** — обычный доступный паттерн или канал.
+- **White** — выбранный паттерн или канал.
+- **Red** — заглушённая Playlist-дорожка.
+- **Pink** — активная Playlist-дорожка.
+- **Green** — выбранная Playlist-дорожка.
+
+## Примечания
+
+- Скрипт предназначен для FL Studio 21.
+- Некоторые функции зависят от доступности соответствующих методов в MIDI API FL Studio.
+- Для выбора всех каналов Channel Rack необходимо вручную установить группу All.
+- Mute Playlist-дорожек использует стандартный механизм FL Studio. Моментальное прекращение уже звучащего аудио может зависеть от содержимого дорожки и маршрутизации.
 
 ---
 
-# 🇬🇧 ENGLISH VERSION
+# 🇬🇧 English
 
-## 1. Overview
+## About
 
-This custom script turns the AKAI APC Key 25 MK2 into an additional controller for FL Studio 21.
+This script allows you to use the **AKAI APC Key 25 MK2** as a custom controller for FL Studio 21.
 
-It allows you to control the Playlist, select patterns and Channel Rack channels, work with the Mixer, adjust effect parameters, and control playback — with minimal mouse interaction.
+It provides control over the Playlist, Mixer, Channel Rack, patterns, transport functions and Mixer parameters using the controller's encoders.
 
-The controller is divided into several functional sections:
+## Features
 
-- **Pad Grid** — track, pattern, and channel selection.
-- **Knob Modes** — switching between the eight encoder modes.
-- **Navigation Buttons** — Playlist and Mixer navigation.
-- **Transport Controls** — playback and recording.
+- Mixer volume and pan control.
+- Mixer bank navigation.
+- Send and Device encoder modes.
+- Pattern selection using pads.
+- Playlist track selection and muting.
+- Channel Rack channel selection.
+- Playback and recording controls.
+- New pattern creation.
+- LED feedback for modes and states.
 
-## 2. Pad Grid
+## Installation
 
-In normal mode, the 40-pad grid is divided into three functional areas.
+1. Connect the AKAI APC Key 25 MK2 to your computer.
+2. Open the FL Studio user MIDI scripts folder:
+
+   ```text
+   Documents/Image-Line/FL Studio/Settings/Hardware/
+   ```
+
+3. Create a folder named `chatgptmidi`.
+4. Place `device_APC_Key25_MK2_FL21_RESTORE.py` inside it.
+5. Restart FL Studio.
+6. Open **Options → MIDI Settings** (F10).
+
+### MIDI Configuration
+
+**Input:**
+- Device: `MIDIIN2 (APC Key 25 mk2)`
+- Enable: On
+- Controller Type: `AKAI APC Key 25 MK2 - FL Studio 21 Custom`
+- Port: `1`
+
+**Output:**
+- Device: `MIDIOUT2 (APC Key 25 mk2)`
+- Port: `1`
+
+The input and output ports must match.
+
+## Controls
+
+### Pads
 
 | Area | Function |
 |---|---|
-| First column | Playlist track Mute |
-| Middle six columns | Pattern selection |
+| First column | Playlist track mute |
+| Middle six columns | Pattern selection, 1–30 |
 | Last column | Playlist track selection |
 
-### Mute — First Column
+### Channel Rack Mode
 
-Pressing a pad toggles the corresponding Playlist track's mute state.
+Press **REC ARM** to open or close the Channel Rack and switch channel selection mode.
 
-The five pads control five tracks on the current Playlist page.
+In this mode, the pads select Channel Rack channels.
 
-- Red — track is muted.
-- Pink — track is active.
+To display all channels, manually select the **All** group in the Channel Rack.
 
-**Note:** Mute controls the Playlist track state. Audio that is already playing may not stop immediately and can sometimes continue until the next playback cycle.
+### Mixer
 
-### Pattern Selection — Middle Six Columns
+Press **SHIFT** to open or close the Mixer.
 
-Select patterns directly from the controller.
+Use **LEFT / RIGHT** to navigate between Mixer banks. Each bank contains eight tracks.
 
-The grid provides access to 30 patterns:
+### Encoder Modes
 
-- Row 1 — Patterns 1–6.
-- Row 2 — Patterns 7–12.
-- Row 3 — Patterns 13–18.
-- Row 4 — Patterns 19–24.
-- Row 5 — Patterns 25–30.
+| Button | Mode | Function |
+|---|---|---|
+| VOLUME | Volume | Mixer track volume |
+| PAN | Pan | Mixer track panning |
+| SEND | Send | Effect slot mix level |
+| DEVICE | Device | Routing to BUS tracks |
 
-White indicates the current pattern. Purple indicates the other patterns.
+Device mode uses Mixer BUS tracks 10–17.
 
-### Track Selection — Last Column
-
-Press a pad to select the corresponding Playlist track.
-
-Green indicates the selected track. Pink indicates the other tracks.
-
-## 3. Channel Rack Mode
-
-Press **REC ARM** to open the Channel Rack and switch the pads to channel selection mode.
-
-In this mode, all 40 pads are used to select Channel Rack channels.
-
-| Pad Row | Channels |
-|---|---|
-| First | 1–8 |
-| Second | 9–16 |
-| Third | 17–24 |
-| Fourth | 25–32 |
-| Fifth | 33–40 |
-
-- White — selected channel.
-- Purple — other channels.
-
-Press **REC ARM** again to close the Channel Rack and return to normal Playlist mode.
-
-**Recommendation:** Select the **All** group in the Channel Rack before using this mode. The script uses the currently selected group but does not automatically change the group filter.
-
-## 4. Mixer Control
-
-### Opening the Mixer
-
-Press **SHIFT** to open the Mixer.
-
-Press SHIFT again to close it.
-
-### Mixer Navigation
-
-LEFT and RIGHT switch between Mixer banks.
-
-Each bank contains eight tracks.
-
-For example:
-
-- Bank 1 — Mixer Tracks 1–8.
-- Bank 2 — Mixer Tracks 9–16.
-- Bank 3 — Mixer Tracks 17–24.
-
-UP and DOWN are used for Playlist navigation, not Mixer navigation.
-
-### Eight Encoders
-
-The eight encoders control tracks in the current Mixer bank. Their function depends on the selected mode.
-
-## 5. Knob Modes
-
-The four buttons above the pad grid switch the eight encoders between different modes.
-
-### VOLUME
-
-Controls the volume of the eight tracks in the current Mixer bank.
-
-Turn right to increase volume and left to decrease it.
-
-### PAN
-
-Controls the stereo panning of the eight tracks.
-
-Turn right to move the sound to the right, and left to move it to the left.
-
-### SEND
-
-Controls the effect Mix level in the selected Mixer track's effect slots.
-
-Each encoder corresponds to a separate slot:
-
-- Knob 1 — Slot 1.
-- Knob 2 — Slot 2.
-- ...
-- Knob 8 — Slot 8.
-
-The selected track must contain the corresponding effects. Availability depends on the Mixer API functions supported by your FL Studio version.
-
-### DEVICE
-
-Controls signal routing from the selected Mixer track to eight predefined Bus tracks.
-
-Each encoder corresponds to a separate Bus:
-
-- Knob 1 — Bus 10.
-- Knob 2 — Bus 11.
-- ...
-- Knob 8 — Bus 17.
-
-These names use Mixer track numbering starting at 1; the script itself uses internal Mixer indices starting at 0.
-
-This mode requires the necessary Mixer Routing API functions.
-
-## 6. Navigation Buttons
+### Navigation
 
 | Button | Function |
 |---|---|
@@ -395,85 +224,43 @@ This mode requires the necessary Mixer Routing API functions.
 | DOWN | Next Playlist page |
 | LEFT | Previous Mixer bank |
 | RIGHT | Next Mixer bank |
-| SHIFT | Open / close Mixer |
-| REC ARM | Open / close Channel Rack |
 
-### Playlist Pages
-
-The Playlist is divided into pages of five tracks.
-
-Use UP and DOWN to navigate between pages.
-
-For example:
-- Page 1 — Tracks 1–5.
-- Page 2 — Tracks 6–10.
-- Page 3 — Tracks 11–15.
-
-The pad LEDs update automatically when switching pages.
-
-## 7. Solo and Mute Buttons
-
-### SOLO
-
-Toggles Solo for the currently selected Playlist track.
-
-Select the desired track using the last column of the pad grid.
-
-### MUTE
-
-Toggles Mute for the currently selected Playlist track.
-
-You can also use the first pad column to control the Mute state of each of the five tracks on the current page.
-
-## 8. Transport Controls
+### Playlist
 
 | Button | Function |
 |---|---|
-| PLAY | Start / control playback |
-| RECORD | Enable recording |
-| STOP ALL | Stop playback and return to the beginning |
-| CLIP STOP | Create a new pattern |
+| MUTE | Toggle mute on the selected Playlist track |
+| SOLO | Toggle solo on the selected Playlist track |
 | SELECT | Select the first Playlist track on the current page |
 
-### CLIP STOP — New Pattern
+### Transport and Patterns
 
-Pressing CLIP STOP creates a new pattern in the first available empty slot and switches FL Studio to it.
-
-Useful for quickly starting a new musical section.
-
-### STOP ALL
-
-Stops playback and moves the song position back to the beginning.
-
----
-
-## 9. LED Feedback
-
-Pad colors help you understand the current project state.
-
-| Color | Meaning |
+| Button | Function |
 |---|---|
-| Red | Playlist track is muted |
-| Pink | Normal Playlist track |
-| Green | Selected Playlist track |
-| Purple | Inactive pattern or channel |
-| White | Selected pattern or channel |
-| Off | Unavailable element |
+| PLAY | Start / stop playback |
+| RECORD | Toggle recording |
+| STOP ALL | Stop playback and return to the beginning |
+| CLIP STOP | Create a new empty pattern |
 
-Some colors may look slightly different depending on APC LED settings.
+## LED Feedback
 
-## 10. Recommended Workflow
+The pads use different colors to indicate their current state:
 
-1. Open your FL Studio project.
-2. Make sure the APC Key 25 MK2 is connected and the MIDI script is active.
-3. Use the middle pads to select patterns.
-4. Use the first column for Mute and the last column for track selection.
-5. Press REC ARM to switch to the Channel Rack.
-6. Press SHIFT to open the Mixer.
-7. Select a knob mode and adjust the desired parameters.
-8. Use the transport buttons for playback, recording, and creating new patterns.
+- **Purple** — available pattern or channel.
+- **White** — selected pattern or channel.
+- **Red** — muted Playlist track.
+- **Pink** — active Playlist track.
+- **Green** — selected Playlist track.
+
+## Notes
+
+- This script is designed for FL Studio 21.
+- Some features depend on the availability of the corresponding methods in the FL Studio MIDI API.
+- The Channel Rack must be manually set to the All group to access every channel.
+- Playlist muting uses FL Studio's standard mute mechanism. Whether currently playing audio stops immediately may depend on the track content and routing.
 
 ---
 
-**AKAI APC Key 25 MK2 — Custom FL Studio 21 Controller Script**  
-*Designed for a faster and more hands-on music production workflow.*
+## License
+
+Add your preferred license here before publishing the repository.
